@@ -61,3 +61,13 @@ function ref_make_code(array $c, string $name): string {
   }
   throw new RuntimeException('could not generate a unique code');
 }
+
+// Is this browser Origin one of ours? Exact match, or the same site with/without "www." (https only), so a visitor on
+// www.example.com is not turned away when only example.com is listed in hpc-config.php.
+function origin_allowed(string $o, array $list): bool {
+  if (in_array($o, $list, true)) return true;
+  $u = parse_url($o); if (($u['scheme'] ?? '') !== 'https') return false;
+  $norm = fn(string $h): string => preg_replace('/^www\./', '', strtolower($h));
+  foreach ($list as $a) { $p = parse_url($a); if (($p['scheme'] ?? '') === 'https' && $norm($p['host'] ?? '') === $norm($u['host'] ?? '-')) return true; }
+  return false;
+}

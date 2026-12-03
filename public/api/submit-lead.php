@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['ok' => false, 'error' => '
 // Origin check. A missing Origin (curl, tests) is only allowed from the local machine.
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
-if ($origin ? !in_array($origin, $c['allowed_origins'], true) : !$local) out(403, ['ok' => false, 'error' => 'origin']);
+if ($origin ? !origin_allowed($origin, $c['allowed_origins']) : !$local) out(403, ['ok' => false, 'error' => 'origin']);
 if ($origin) header("Access-Control-Allow-Origin: $origin");
 
 // Honeypot: bots fill the hidden "website" field. Pretend success, store nothing.

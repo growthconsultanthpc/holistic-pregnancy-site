@@ -16,7 +16,7 @@ $c = require find_config();
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['ok' => false, 'error' => 'method']);
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $local = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
-if ($origin ? !in_array($origin, $c['allowed_origins'], true) : !$local) out(403, ['ok' => false, 'error' => 'origin']);
+if ($origin ? !origin_allowed($origin, $c['allowed_origins']) : !$local) out(403, ['ok' => false, 'error' => 'origin']);
 if ($origin) header("Access-Control-Allow-Origin: $origin");
 if (trim((string) ($_POST['website'] ?? '')) !== '') out(200, ['ok' => true, 'code' => 'FRIEND-2222']); // honeypot
 
